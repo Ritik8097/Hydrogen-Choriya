@@ -700,11 +700,11 @@ function ProductInfo({
 
       <span className="sr-only" aria-live="polite" id="inventory-status" />
 
-      {product.description ? (
-        <div className="type-body-sm text-on-surface-secondary leading-relaxed">
+      {/* {product.description ? (
+        <div className="description type-body-sm text-on-surface-secondary leading-relaxed">
           {product.description}
         </div>
-      ) : null}
+      ) : null} */}
 
       <div data-product-form>
         <span className="sr-only" aria-live="polite" data-add-to-cart-status />

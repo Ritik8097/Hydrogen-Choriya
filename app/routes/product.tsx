@@ -641,9 +641,12 @@ function AddToCart({
           data-testid="add-to-cart"
         >
           {buttonText}
-          
+
         </button>
       </form>
+      
+      {/* 
+       disabled shop pay button until we can get it working with the hydrogen form 
       {selectedVariant ? (
         <div className="mt-3">
           <ShopPayButton
@@ -653,7 +656,7 @@ function AddToCart({
             borderRadius="8px"
           />
         </div>
-      ) : null}
+      ) : null} */}
       {[...errors.userErrors, ...errors.warnings, ...errors.networkErrors].length ? (
         <div className="mt-3 grid gap-1 text-sm" role="alert">
           {errors.userErrors.map((error) => (
@@ -766,18 +769,18 @@ function RelatedProducts({ products }: { products: RelatedProduct[] }) {
         >
           More products
         </h2>
-        <div className="max-w-page px-margin mx-auto contain-paint">
-          <ul
-            role="list"
-            className="grid grid-cols-1 gap-x-1 gap-y-10 md:grid-cols-2 lg:grid-cols-4"
-          >
-            {products.map((product) => (
-              <li key={product.handle}>
-                <ProductCard product={product} />
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="max-w-page new px-margin mx-auto contain-paint">
+  <ul
+    role="list"
+    className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-10"
+  >
+    {products.map((product, i) => (
+      <li key={product.handle} className="h-full min-w-0">
+        <ProductCard product={product} priority={i < 4} />
+      </li>
+    ))}
+  </ul>
+</div>
       </div>
     </section>
   );

@@ -22,7 +22,7 @@ import type { Route } from "./+types/home";
 const HOME_QUERY = gql(
   `
     query Home {
-      products(first: 8, sortKey: CREATED_AT, reverse: true) {
+      products(first: 20, sortKey: CREATED_AT, reverse: false) {
         nodes {
           ...ProductCard
         }
@@ -119,41 +119,43 @@ function NewArrivals({ products }: { products: readonly ProductCardData[] }) {
       </div>
 
       {products.length > 0 ? (
-        <div className="max-w-page px-margin mx-auto contain-paint">
-          <ul
-            role="list"
-            className="grid grid-cols-1 gap-x-1 gap-y-10 md:grid-cols-2 lg:grid-cols-4"
-          >
-            {products.map((product) => (
-              <li key={product.handle}>
-                <ProductCard product={product} />
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="max-w-page px-margin mx-auto contain-paint">
+  <ul
+    role="list"
+    className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-10"
+  >
+    {products.map((product, i) => (
+      <li key={product.handle} className="h-full min-w-0">
+        <ProductCard product={product} priority={i < 4} />
+      </li>
+    ))}
+  </ul>
+</div>
       ) : null}
     </section>
   );
 }
 
-function ShopByCategory({ collections }: { collections: readonly CollectionCardData[] }) {
-  return (
-    <section className="w-full py-12" aria-labelledby="category-heading">
-      <h2 id="category-heading" className="type-heading-xl max-w-page px-margin mx-auto mb-4">
-        Shop by category
-      </h2>
-      {collections.length > 0 ? (
-        <ul role="list" className="max-w-page px-margin mx-auto grid grid-cols-1 md:grid-cols-3">
-          {collections.map((collection) => (
-            <li key={collection.handle}>
-              <CollectionCard collection={collection} />
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </section>
-  );
-}
+// Home shop by category hided
+
+// function ShopByCategory({ collections }: { collections: readonly CollectionCardData[] }) {
+//   return (
+//     <section className="w-full py-12" aria-labelledby="category-heading">
+//       <h2 id="category-heading" className="type-heading-xl max-w-page px-margin mx-auto mb-4">
+//         Shop by category
+//       </h2>
+//       {collections.length > 0 ? (
+//         <ul role="list" className="max-w-page px-margin mx-auto grid grid-cols-1 md:grid-cols-3">
+//           {collections.map((collection) => (
+//             <li key={collection.handle}>
+//               <CollectionCard collection={collection} />
+//             </li>
+//           ))}
+//         </ul>
+//       ) : null}
+//     </section>
+//   );
+// }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const rootData = useRouteLoaderData<typeof rootLoader>("root");
@@ -166,7 +168,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <main className="flex-1" id="main-content" tabIndex={-1}>
       <HomeHero hero={hero} />
       <NewArrivals products={loaderData.featuredProducts} />
-      <ShopByCategory collections={loaderData.featuredCollections} />
+      {/* <ShopByCategory collections={loaderData.featuredCollections} /> */}
     </main>
   );
 }

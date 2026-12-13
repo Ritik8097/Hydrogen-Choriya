@@ -9,8 +9,8 @@ import { useCartForm } from "~/lib/cart";
 
 /** Store-wide coupon line. Set to null to hide it. */
 const OFFER: { code: string; percent: number } | null = {
-  code: "FLAT25",
-  percent: 25,
+  code: "FLAT10",
+  percent: 10,
 };
 
 export const PRODUCT_CARD_FRAGMENT = gql(`

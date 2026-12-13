@@ -65,10 +65,10 @@ export function Header({ shopInfo }: { shopInfo: StorefrontShop }) {
           data-desktop-nav
         >
           <Link
-            to="/collections"
+            to="/collections/all-products"
             className="text-on-surface focus-visible:outline-accent shrink-0 rounded-sm text-sm font-normal whitespace-nowrap no-underline hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
           >
-            Collections
+            All Products
           </Link>
         </nav>
 

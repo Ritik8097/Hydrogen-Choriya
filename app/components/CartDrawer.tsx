@@ -2,6 +2,7 @@ import { ShopPayButton } from "@shopify/hydrogen/react";
 import { useEffect, useMemo, useState, type SubmitEvent } from "react";
 import { Link } from "react-router";
 
+import { CartDiscountCodes, DiscountBreakdown } from "~/components/CartDiscounts";
 import { useCart, useCartForm } from "~/lib/cart";
 import { closeCartDrawer, configureOpenCartAction, CART_DRAWER_ID } from "~/lib/cart-drawer";
 import { formatPrice } from "~/lib/money";
@@ -223,11 +224,16 @@ function CartLines() {
   }
 
   return (
-    <ul role="list" className="divide-border -mt-4 divide-y">
-      {lines.map((line) => (
-        <CartLineItem key={line.id} line={line} emptyCartFocusId="cart-drawer-title" />
-      ))}
-    </ul>
+    <>
+      <div className="mb-4 bg-[#4a4640] p-[5px] text-center text-[12.5px] font-bold tracking-wide text-white">
+        <p>Pay Online &amp; Get ₹50 OFF</p>
+      </div>
+      <ul role="list" className="divide-border -mt-4 divide-y">
+        {lines.map((line) => (
+          <CartLineItem key={line.id} line={line} emptyCartFocusId="cart-drawer-title" />
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -241,8 +247,11 @@ function CartFooter() {
   if (!hasLines) return null;
 
   return (
-    <div className="border-border shrink-0 border-t p-4">
+    <div className="border-border max-h-[55vh] shrink-0 overflow-y-auto border-t p-4">
       <div className="flex flex-col gap-3">
+        <CartDiscountCodes />
+        <DiscountBreakdown />
+
         <div className="flex items-center justify-between" aria-busy={isPending}>
           <span className="text-on-surface text-sm font-medium">
             Estimated total
@@ -265,7 +274,11 @@ function CartFooter() {
               className="rounded-button button-primary focus-visible:outline-accent inline-flex h-11 w-full items-center justify-center gap-2 px-4 text-sm font-medium no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
             >
               Checkout
-              <img alt="Shopify Checkout" className="h-auto w-16 pl-1" src="https://cdn.shopify.com/s/files/1/1454/5188/files/upi-icons.svg?v=1704432147"></img>
+              <img
+                alt="Shopify Checkout"
+                className="h-auto w-16 pl-1"
+                src="https://cdn.shopify.com/s/files/1/1454/5188/files/upi-icons.svg?v=1704432147"
+              />
             </a>
           </>
         ) : null}

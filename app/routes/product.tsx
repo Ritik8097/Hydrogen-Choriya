@@ -692,11 +692,11 @@ function ProductInfo({
   return (
     <div className="flex flex-col gap-6 md:sticky md:top-8 md:self-start">
       <div className="pt-4 md:pt-8">
-        {product.vendor ? (
+        {/* {product.vendor ? (
           <p className="type-body-sm text-on-surface-secondary mb-4 tracking-wide uppercase">
             {product.vendor}
           </p>
-        ) : null}
+        ) : null} */}
         <h1 className="type-display text-on-surface">{product.title}</h1>
         <PriceBlock product={product} selectedVariant={selectedVariant} />
         <InventoryHint selectedVariant={selectedVariant} />
@@ -721,6 +721,8 @@ function ProductInfo({
         />
       </div>
 
+      <img src="https://cdn.shopify.com/s/files/1/0806/1272/0867/files/ChatGPT_Image_Jul_18_2026_08_15_57_AM.png?v=1784342877" alt="trust-badge"  />
+
       <h2 className="sr-only">Product details</h2>
       <details className="group border-border border-t border-b" name="product-details" open>
         <summary className="marker-hidden text-on-surface hover:text-on-surface-secondary flex cursor-pointer items-center justify-between px-1 py-4 text-sm font-medium">
@@ -734,12 +736,98 @@ function ProductInfo({
         </summary>
         <div className="richtext text-on-surface-secondary px-1 pb-4 text-sm">
           {product.descriptionHtml ? (
+            <>
             <div dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
+           
+            </>
           ) : (
             <p>{product.description}</p>
           )}
+          
         </div>
+       
       </details>
+
+
+      <details className="group border-border border-b" name="product-details" open>
+        <summary className="marker-hidden text-on-surface hover:text-on-surface-secondary flex cursor-pointer items-center justify-between px-1 py-2 text-sm font-medium">
+          <span className="text-sm font-medium">SHIPPING RETURNS & EXCHANGE</span>
+          <span
+            className="ms-4 size-4 shrink-0 group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
+            aria-hidden="true"
+          >
+            <img src="/icons/icon-chevron-down.svg" alt="" className="size-4" />
+          </span>
+        </summary>
+        <div className="richtext text-on-surface-secondary px-1 pb-4 text-sm">
+           <div>
+                        {/* Description */}
+                        <p className="mb-4 text-[15px] leading-[1.6] text-[#40332f] max-md:text-[22px] max-sm:text-[18px]">
+                          We accept returns within 3 days of
+                          delivery. Items must be unworn,
+                          unwashed, and in original packaging
+                          with tags attached.
+                        </p>
+
+                        {/* WhatsApp Card */}
+                        <a
+                          href="https://wa.me/919082314722"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mb-5 flex items-center gap-6 rounded-[24px] border-2 border-[#e5e5e5] px-2 py-2 transition-colors duration-300 hover:border-[#25D366] max-sm:gap-4 max-sm:px-5"
+                        >
+                          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e6f5eb] max-sm:h-5 max-sm:w-5">
+                            <svg
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="#16c966"
+                              strokeWidth="1.7"
+                              className="h-10 w-10 max-sm:h-10 max-sm:w-10"
+                            >
+                              <path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5Z" />
+                              <path d="M8.5 8.5c.5 2.8 2.2 4.5 5 5" strokeLinecap="round" />
+                            </svg>
+                          </div>
+
+                          <div>
+                            <p className="mb-1 text-[13px] text-[#737373] max-sm:text-[18px]">
+                              WhatsApp
+                            </p>
+                            <p className="text-[13px] font-semibold text-[#171717] max-sm:text-[18px]">
+                              +91 9082314722
+                            </p>
+                          </div>
+                        </a>
+
+                        {/* Email Card */}
+                        <a
+                          href="mailto:choriyofficials@gmail.com"
+                          className="flex items-center gap-6 rounded-[24px] border-2 border-[#e5e5e5] px-2 py-2 transition-colors duration-300 hover:border-blue-400 max-sm:gap-4 max-sm:px-5"
+                        >
+                          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#e8f0ff] max-sm:h-5 max-sm:w-5">
+                            <svg
+                              viewBox="0 0 24 24"
+                              fill="#2478ed"
+                              className="h-10 w-10 max-sm:h-7 max-sm:w-7"
+                            >
+                              <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18.5v-13Zm1.5.2 7.5 5.6 7.5-5.6" />
+                            </svg>
+                          </div>
+
+                          <div className="min-w-0">
+                            <p className="mb-1 text-[13px] text-[#737373] max-sm:text-[18px]">
+                              Email
+                            </p>
+                            <p className="break-all text-[13px] font-semibold text-[#171717] max-sm:text-[16px]">
+                              choriyofficials@gmail.com
+                            </p>
+                          </div>
+                        </a>
+                      </div>
+        </div>
+       
+      </details>
+
     </div>
   );
 }

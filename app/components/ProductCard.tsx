@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { gql, type StorefrontApi } from "@shopify/hydrogen";
 import { Link } from "react-router";
 
@@ -29,10 +29,27 @@ export const PRODUCT_CARD_FRAGMENT = gql(`
         altText
       }
     }
-    variants(first: 2) {
+    variants(first: 30) {
       nodes {
         id
+        title
         availableForSale
+        selectedOptions {
+          name
+          value
+        }
+        price {
+          amount
+          currencyCode
+        }
+        compareAtPrice {
+          amount
+          currencyCode
+        }
+        image {
+          url
+          altText
+        }
       }
     }
     subtitle: metafield(namespace: "custom", key: "subtitle") {
@@ -64,6 +81,8 @@ const PRODUCT_CARD_SHAPE_QUERY = gql(
 export type ProductCardData = StorefrontApi.ResultOf<
   typeof PRODUCT_CARD_SHAPE_QUERY
 >["products"]["nodes"][number];
+
+type Variant = ProductCardData["variants"]["nodes"][number];
 
 type ProductCardProps = {
   product: ProductCardData;
@@ -109,6 +128,7 @@ function parseBenefits(raw?: string | null): string[] {
 export function ProductCard({ product, priority = false }: ProductCardProps) {
   const sliderRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const [quickOpen, setQuickOpen] = useState(false);
 
   const images = product.images.nodes.length
     ? product.images.nodes
@@ -287,12 +307,21 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           ) : singleVariant ? (
             <AddToCartButton variantId={singleVariant.id} />
           ) : (
-            <Link to={href} className={buttonClass}>
+            <button
+              type="button"
+              onClick={() => setQuickOpen(true)}
+              aria-haspopup="dialog"
+              className={buttonClass}
+            >
               Choose options
-            </Link>
+            </button>
           )}
         </div>
       </div>
+
+      {quickOpen ? (
+        <QuickViewDialog product={product} onClose={() => setQuickOpen(false)} />
+      ) : null}
     </article>
   );
 }
@@ -301,17 +330,298 @@ const buttonClass =
   "flex w-full items-center justify-center gap-2 rounded-xl bg-[#f9dc4c] py-3 text-[15px] font-semibold text-neutral-900 transition-colors hover:bg-[#f2d23a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900";
 
 /** Follows the Hydrogen docs: "Change the cart with cart forms". */
-function AddToCartButton({ variantId }: { variantId: string }) {
+function AddToCartButton({
+  variantId,
+  disabled = false,
+  onAdd,
+}: {
+  variantId: string;
+  disabled?: boolean;
+  onAdd?: () => void;
+}) {
   const { formProps, register } = useCartForm();
 
   return (
-    <form {...formProps()}>
+    <form {...formProps(onAdd ? { beforeSubmit: onAdd } : undefined)}>
       <input type="hidden" {...register("merchandiseId", { value: variantId })} />
-      <button type="submit" className={buttonClass} {...register("add")}>
-        <CartIcon />
-        Add To Cart
+      <button
+        type="submit"
+        className={`${buttonClass} disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-500 disabled:hover:bg-neutral-200`}
+        disabled={disabled}
+        {...register("add")}
+      >
+        {disabled ? (
+          "Sold out"
+        ) : (
+          <>
+            <CartIcon />
+            Add To Cart
+          </>
+        )}
       </button>
     </form>
+  );
+}
+
+/**
+ * Quick-view popup for products with several variants: photos, options, price
+ * and Add To Cart, without leaving the listing page.
+ */
+function QuickViewDialog({
+  product,
+  onClose,
+}: {
+  product: ProductCardData;
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const variants = product.variants.nodes;
+
+  const images = useMemo(
+    () =>
+      product.images.nodes.length
+        ? product.images.nodes
+        : product.featuredImage
+          ? [product.featuredImage]
+          : [],
+    [product.images.nodes, product.featuredImage],
+  );
+
+  // Option groups (Size, Color…) built from the variants, in their original order.
+  const optionGroups = useMemo(() => {
+    const groups = new Map<string, string[]>();
+    for (const v of variants) {
+      for (const o of v.selectedOptions) {
+        const values = groups.get(o.name) ?? [];
+        if (!values.includes(o.value)) values.push(o.value);
+        groups.set(o.name, values);
+      }
+    }
+    return [...groups.entries()].map(([name, values]) => ({ name, values }));
+  }, [variants]);
+
+  const [selected, setSelected] = useState<Record<string, string>>(() => {
+    const first = variants.find((v) => v.availableForSale) ?? variants[0];
+    return Object.fromEntries((first?.selectedOptions ?? []).map((o) => [o.name, o.value]));
+  });
+  const [imgIndex, setImgIndex] = useState(0);
+
+  const variant: Variant | undefined = variants.find((v) =>
+    v.selectedOptions.every((o) => selected[o.name] === o.value),
+  );
+
+  // Open as a real modal (focus trap, Esc to close, backdrop) and lock page scroll.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, []);
+
+  // Jump to the variant's own photo when the shopper picks a colour.
+  const variantImageUrl = variant?.image?.url;
+  useEffect(() => {
+    if (!variantImageUrl) return;
+    const base = variantImageUrl.split("?")[0];
+    const index = images.findIndex((img) => img.url.split("?")[0] === base);
+    if (index >= 0) setImgIndex(index);
+  }, [variantImageUrl, images]);
+
+  function choose(name: string, value: string) {
+    const candidates = variants.filter((v) =>
+      v.selectedOptions.some((o) => o.name === name && o.value === value),
+    );
+    if (candidates.length === 0) return;
+    // Keep the other choices where possible; otherwise fall back to the closest variant.
+    const score = (v: Variant) =>
+      v.selectedOptions.filter((o) => o.name !== name && selected[o.name] === o.value).length * 2 +
+      (v.availableForSale ? 1 : 0);
+    const best = candidates.reduce((a, b) => (score(b) > score(a) ? b : a));
+    setSelected(Object.fromEntries(best.selectedOptions.map((o) => [o.name, o.value])));
+  }
+
+  function isAvailable(name: string, value: string) {
+    return variants.some(
+      (v) =>
+        v.availableForSale &&
+        v.selectedOptions.some((o) => o.name === name && o.value === value) &&
+        v.selectedOptions.every((o) => o.name === name || selected[o.name] === o.value),
+    );
+  }
+
+  const shownPrice = variant?.price ?? product.priceRange.minVariantPrice;
+  const shownCompare = variant?.compareAtPrice ?? null;
+  const priceNum = parseFloat(shownPrice.amount);
+  const compareNum = shownCompare ? parseFloat(shownCompare.amount) : 0;
+  const onSale = compareNum > priceNum;
+  const percentOff = onSale ? Math.round((1 - priceNum / compareNum) * 100) : 0;
+  const mainImage = images[imgIndex] ?? images[0];
+  const canAdd = Boolean(variant?.availableForSale);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onClick={(event) => {
+        // A click on the dimmed backdrop lands on the dialog element itself.
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
+      className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-3xl bg-white p-0 text-neutral-900 backdrop:bg-black/50 sm:m-auto sm:w-[min(880px,calc(100vw-2rem))] sm:rounded-3xl"
+    >
+      <div className="relative max-h-[92dvh] overflow-y-auto">
+        <button
+          type="button"
+          onClick={() => dialogRef.current?.close()}
+          aria-label="Close"
+          className="absolute right-3 top-3 z-10 inline-flex size-10 items-center justify-center rounded-full bg-white/90 shadow hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-900"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+
+        <div className="grid md:grid-cols-2">
+          {/* Photos */}
+          <div className="bg-neutral-100 p-3 sm:p-4">
+            <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-neutral-200">
+              {mainImage ? (
+                <img
+                  src={sized(mainImage.url, 800)}
+                  srcSet={WIDTHS.map((w) => `${sized(mainImage.url, w)} ${w}w`).join(", ")}
+                  sizes="(min-width: 768px) 420px, 92vw"
+                  alt={mainImage.altText ?? product.title}
+                  className="h-full w-full object-cover"
+                  decoding="async"
+                />
+              ) : null}
+            </div>
+            {images.length > 1 ? (
+              <ul className="mt-3 flex gap-2 overflow-x-auto" role="list">
+                {images.map((img, i) => (
+                  <li key={img.url} className="shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setImgIndex(i)}
+                      aria-label={`Show photo ${i + 1}`}
+                      aria-current={i === imgIndex}
+                      className={`block size-14 overflow-hidden rounded-lg border-2 sm:size-16 ${
+                        i === imgIndex ? "border-neutral-900" : "border-transparent"
+                      }`}
+                    >
+                      <img
+                        src={sized(img.url, 160)}
+                        alt=""
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+
+          {/* Details */}
+          <div className="flex flex-col gap-4 p-5 sm:p-6">
+            <div className="pr-10">
+              <h2 id={titleId} className="text-lg font-semibold leading-snug sm:text-xl">
+                {product.title}
+              </h2>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+                <span className="text-2xl font-bold">
+                  <span className="sr-only">Price: </span>
+                  {fmt(priceNum, shownPrice.currencyCode)}
+                </span>
+                {onSale && shownCompare ? (
+                  <>
+                    <s className="text-sm text-neutral-400">
+                      <span className="sr-only">Regular price: </span>
+                      {fmt(compareNum, shownCompare.currencyCode)}
+                    </s>
+                    <span className="text-sm font-semibold text-[#2f5d34]">
+                      {percentOff}% off
+                    </span>
+                  </>
+                ) : null}
+              </div>
+            </div>
+
+            {optionGroups.map((group) => (
+              <fieldset key={group.name} className="min-w-0">
+                <legend className="mb-2 text-sm font-medium">
+                  {group.name}:{" "}
+                  <span className="font-normal text-neutral-600">{selected[group.name]}</span>
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {group.values.map((value) => {
+                    const isSelected = selected[group.name] === value;
+                    const available = isAvailable(group.name, value);
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => choose(group.name, value)}
+                        className={`min-w-11 rounded-lg border px-3 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 ${
+                          isSelected
+                            ? "border-neutral-900 bg-neutral-900 text-white"
+                            : available
+                              ? "border-neutral-300 hover:border-neutral-900"
+                              : "border-dashed border-neutral-300 text-neutral-400 line-through"
+                        }`}
+                      >
+                        {value}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ))}
+
+            <div className="mt-auto flex flex-col gap-3 pt-2">
+              {variant ? (
+                <AddToCartButton
+                  variantId={variant.id}
+                  disabled={!canAdd}
+                  // Close once the add has started; the cart updates in the background.
+                  onAdd={() => window.setTimeout(() => dialogRef.current?.close(), 250)}
+                />
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="w-full cursor-not-allowed rounded-xl bg-neutral-200 py-3 text-[15px] font-semibold text-neutral-500"
+                >
+                  Unavailable
+                </button>
+              )}
+              <Link
+                to={`/products/${product.handle}`}
+                onClick={() => dialogRef.current?.close()}
+                className="text-center text-sm font-medium text-neutral-700 underline underline-offset-2 hover:text-neutral-900"
+              >
+                View full details
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
   );
 }
 

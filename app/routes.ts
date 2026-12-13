@@ -9,5 +9,7 @@ export default [
   route("search", "routes/search.tsx"),
   route("account", "routes/account.tsx"),
   route("robots.txt", "routes/robots.ts"),
+  route("policies", "routes/policies.tsx"),
+route("policies/:handle", "routes/policy.tsx"),
   route("*", "routes/catchall.tsx"),
 ] satisfies RouteConfig;

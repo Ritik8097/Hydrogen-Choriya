@@ -33,11 +33,11 @@ export function HomeHero({ hero }: { hero: HomeHeroData }) {
           <h1 id="hero-heading" className="type-display max-w-2xl wrap-anywhere">
             {hero.heading}
           </h1>
-          {hero.description ? (
+          {/* {hero.description ? (
             <p className="type-body-lg mt-3 max-w-prose wrap-anywhere whitespace-pre-line opacity-90">
               {hero.description}
             </p>
-          ) : null}
+          ) : null} */}
           <Link
             to={hero.to}
             className="rounded-button button-primary focus-visible:outline-accent mt-6 inline-flex h-11 shrink-0 items-center justify-center gap-2 px-5 text-sm font-medium no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"

@@ -31,12 +31,28 @@ import { analyticsConsent, resolveShopIdentity } from "~/lib/shop";
 import { createRequestStorefrontClient, storefrontClientContext } from "~/lib/storefront";
 
 import type { Route } from "./+types/root";
+import poppins400 from "@fontsource/poppins/400.css?url";
+import poppins500 from "@fontsource/poppins/500.css?url";
+import poppins600 from "@fontsource/poppins/600.css?url";
+import poppins700 from "@fontsource/poppins/700.css?url";
+import poppinsLatin600 from "@fontsource/poppins/files/poppins-latin-600-normal.woff2?url";
 
 import appStylesHref from "./app.css?url";
 
 export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: appStylesHref },
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+  {
+    rel: "preload",
+    as: "font",
+    type: "font/woff2",
+    href: poppinsLatin600,
+    crossOrigin: "anonymous",
+  },
+  { rel: "stylesheet", href: poppins400 },
+  { rel: "stylesheet", href: poppins500 },
+  { rel: "stylesheet", href: poppins600 },
+  { rel: "stylesheet", href: poppins700 },
 ];
 
 export const middleware: Route.MiddlewareFunction[] = [

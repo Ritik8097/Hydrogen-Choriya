@@ -94,10 +94,10 @@ function NewArrivals({ products }: { products: readonly ProductCardData[] }) {
           New arrivals
         </h2>
         <Link
-          to="/collections"
+          to="/collections/all-products"
           className="min-h-touch-target text-on-surface focus-visible:outline-accent inline-flex items-center gap-1 rounded-sm text-sm font-normal no-underline hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-opacity"
         >
-          <span>Collections</span>
+          <span>All Products</span>
           <span
             className="inline-flex size-4 shrink-0 items-center justify-center"
             aria-hidden="true"

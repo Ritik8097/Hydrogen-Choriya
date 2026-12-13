@@ -84,8 +84,8 @@
   --radius-badge: 9999px;
 
   /* Typography: locked to system-ui for examples. */
-  --font-body: system-ui, -apple-system, sans-serif;
-  --font-heading: system-ui, -apple-system, sans-serif;
+  --font-body: Poppins, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: Poppins, ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   /* Easing */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);

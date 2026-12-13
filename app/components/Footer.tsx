@@ -13,27 +13,41 @@ export function Footer({ shopInfo }: { shopInfo: StorefrontShop }) {
       <div
         className={`border-border grid grid-cols-1 gap-8 border-t py-12 text-sm md:grid-cols-2 ${shopInfo.paymentMethods.length > 0 ? "lg:grid-cols-3" : ""}`}
       >
-        <div className="min-w-0 wrap-anywhere">
+        {/* <div className="min-w-0 wrap-anywhere">
           <h2 className="type-body-sm text-on-surface mb-4 font-medium">{shopInfo.name}</h2>
-        </div>
+        </div> */}
         <nav aria-labelledby="footer-customer-care-heading">
           <h2
             className="type-body-sm text-on-surface mb-4 font-medium"
             id="footer-customer-care-heading"
           >
-            Customer care
+            Customer Support
           </h2>
           <ul role="list" className="flex flex-col gap-2">
             <li>
-              <Link to="/search" className={linkClass}>
-                Search
+              <Link to="/policies/refund-policy" className={linkClass}>
+                Refund policy
               </Link>
             </li>
             <li>
-              <Link to="/account" className={linkClass}>
-                Account
+              <Link to="/policies/shipping-policy" className={linkClass}>
+                Shipping policy
               </Link>
             </li>
+
+            <li>
+              <Link to="/policies/privacy-policy" className={linkClass}>
+                Privacy policy
+              </Link>
+            </li>
+
+            <li>
+              <Link to="/policies/terms-of-service" className={linkClass}>
+               Terms of Service
+              </Link>
+            </li>
+
+
           </ul>
         </nav>
         {shopInfo.paymentMethods.length > 0 ? (

@@ -1,7 +1,7 @@
-import { ShopPayButton } from "@shopify/hydrogen/react";
 import { useEffect } from "react";
 
 import { publishCartViewed } from "~/components/AnalyticsTrackers";
+import { CartDiscountCodes, DiscountBreakdown } from "~/components/CartDiscounts";
 import { CartLineItem } from "~/components/CartDrawer";
 import { useCart } from "~/lib/cart";
 import { formatPrice } from "~/lib/money";
@@ -40,6 +40,7 @@ export default function CartRoute() {
           </p>
         </div>
       ) : null}
+
       {lines.length > 0 ? (
         <div className="grid gap-8 lg:grid-cols-[2fr_1fr]">
           <ul role="list" className="divide-border divide-y">
@@ -47,19 +48,27 @@ export default function CartRoute() {
               <CartLineItem key={line.id} line={line} emptyCartFocusId="cart-page-title" />
             ))}
           </ul>
+
           <aside className="border-border h-fit rounded border p-4" aria-label="Cart summary">
-            <div className="flex items-center justify-between">
-              <span className="text-on-surface text-sm font-medium">Estimated total</span>
-              <span className="text-on-surface text-base font-medium">
-                {formatPrice(cart.cost.totalAmount)}
-              </span>
+            <h2 className="text-on-surface mb-3 text-sm font-semibold">Discount code</h2>
+            <CartDiscountCodes />
+
+            <div className="border-border mt-4 border-t pt-4">
+              <DiscountBreakdown />
+
+              <div className="mt-3 flex items-center justify-between">
+                <span className="text-on-surface text-sm font-medium">Estimated total</span>
+                <span className="text-on-surface text-base font-semibold">
+                  {formatPrice(cart.cost.totalAmount)}
+                </span>
+              </div>
+              <p className="text-on-surface-secondary mt-3 text-xs">
+                Taxes and shipping calculated at checkout
+              </p>
             </div>
-            <p className="text-on-surface-secondary mt-3 text-xs">
-              Taxes and shipping calculated at checkout
-            </p>
+
             {cart.checkoutUrl ? (
               <div className="mt-4 grid gap-3">
-               
                 <a
                   href={cart.checkoutUrl}
                   className="rounded-button button-primary focus-visible:outline-accent inline-flex h-11 w-full items-center justify-center gap-2 px-4 text-sm font-medium no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:transition-[color,background-color,border-color,transform] motion-safe:active:scale-[0.97]"
